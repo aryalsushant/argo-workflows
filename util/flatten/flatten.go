@@ -1,15 +1,25 @@
 package flatten
 
 import (
+	"bytes"
+	"encoding/json"
 	"fmt"
 	"reflect"
-
-	jsonutil "github.com/argoproj/argo-workflows/v4/util/json"
 )
 
+// toMap converts in to a map via JSON. Numbers are decoded as json.Number so
+// they keep their original digits; decoding them as float64 would print large
+// values in scientific notation (e.g. 1e+06), which the server cannot parse.
 func toMap(in any) map[string]any {
-	v, _ := jsonutil.Jsonify(in)
-	return v
+	out := make(map[string]any)
+	data, err := json.Marshal(in)
+	if err != nil {
+		return out
+	}
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.UseNumber()
+	_ = decoder.Decode(&out)
+	return out
 }
 
 func flattenWithPrefix(in map[string]any, out map[string]string, prefix string) {

@@ -34,6 +34,13 @@ func Test_flatten(t *testing.T) {
 			"listOptions.resourceVersion":     "11",
 			"listOptions.timeoutSeconds":      "22",
 		}},
+		{"LargeNumbers", workflowarchive.ListArchivedWorkflowsRequest{ListOptions: &k8sproto.ListOptions{
+			TimeoutSeconds: new(int64(1296000)),
+			Limit:          1000000,
+		}}, map[string]string{
+			"listOptions.limit":          "1000000",
+			"listOptions.timeoutSeconds": "1296000",
+		}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
